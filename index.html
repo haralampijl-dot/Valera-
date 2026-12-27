@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101426">
+<title>Союз Валеры</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d35;--panel2:#1d2948;--line:#334365;--gold:#ffd76a;--blue:#8eb8ff;--muted:#aab6d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#26365f 0,#10172b 38%,var(--bg) 75%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f5f7ff;min-height:100vh}
+.wrap{max-width:980px;margin:auto;padding:22px 16px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:clamp(25px,6vw,42px);font-weight:900;letter-spacing:-1.5px}.logo span{color:var(--gold)}.sub{color:var(--muted);margin-top:4px}
+button,select,input{font:inherit}button{border:1px solid var(--line);background:#263657;color:white;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700}button:hover{filter:brightness(1.16)}button.primary{background:linear-gradient(135deg,#d9a83e,#94621c);border-color:#f5d17c;color:#171321}button.danger{background:#572b42;border-color:#a44d6e}button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:linear-gradient(160deg,#192440f2,#111a30f2);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:18px;box-shadow:0 16px 50px #0003}
+h2{font-size:21px;margin:0 0 14px}h3{margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}.player{background:var(--panel2);border:1px solid #3a4b70;border-radius:16px;padding:16px;min-height:150px}.avatar{font-size:48px;line-height:1.2}.name{font-size:20px;font-weight:850;margin:7px 0}.tag{display:inline-block;border:1px solid #53688f;border-radius:99px;padding:4px 9px;font-size:12px;color:#dbe5ff;margin:3px 4px 0 0}.tag.gold{color:var(--gold);border-color:#a88743}.tag.red{color:#ff9ab6;border-color:#a44d6e}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0;min-width:0;flex:1}.field label{font-size:13px;color:var(--muted)}select,input{background:#0d1528;color:white;border:1px solid #435577;border-radius:10px;padding:11px;width:100%;min-width:0}
+.hidden{display:none!important}.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#302a1d;border-radius:8px;color:#ffe9b2;font-size:13px;margin-top:12px}.status{margin-top:10px;color:#b9f4d0}.footer{text-align:center;color:#71809e;font-size:12px;margin-top:25px}
+@media(max-width:520px){.wrap{padding:16px 12px 35px}.panel{padding:14px}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div><div class="logo">⚜️ СОЮЗ <span>ВАЛЕРЫ</span></div><div class="sub">Наш союз. Наши правила. Наша палка. 👑</div></div>
+ <button id="settingsBtn">⚙️ Настройки</button>
+</header>
+<section class="panel" id="welcome">
+ <h2>Войти в союз</h2><p class="muted">Выбери своего игрока.</p>
+ <div class="row"><div class="field"><label for="playerSelect">Игрок</label><select id="playerSelect"><option>Миша</option><option>Глеб</option><option>Харлампий</option></select></div><button class="primary" id="enterBtn">Войти</button></div>
+ <p class="small">Администраторы союза: Миша и Харлампий.</p>
+</section>
+<main id="app" class="hidden">
+ <section class="panel">
+  <div class="row" style="justify-content:space-between"><div><h2 id="hello">Добро пожаловать!</h2><div class="muted">Участники Союза Валеры</div></div><button id="switchBtn">Сменить игрока</button></div>
+  <div class="grid" id="players"></div>
+ </section>
+ <section class="panel hidden" id="settings">
+  <h2>⚙️ Настройки союза</h2>
+  <div class="row"><button id="adminOpen" class="primary">🛡️ Админ-панель</button><button id="closeSettings">Закрыть</button></div>
+  <p class="small">Админ-панель доступна Мише и Харлампию в этом прототипе.</p>
+ </section>
+ <section class="panel hidden" id="admin">
+  <div class="row" style="justify-content:space-between"><h2>🛡️ Управление союзом</h2><button id="closeAdmin">Закрыть</button></div>
+  <div class="notice">Это браузерная версия-прототип: изменения сохраняются на этом устройстве. Для общей игры между телефонами нужна база данных и настоящая серверная проверка прав.</div>
+  <div class="field"><label for="target">Выбрать игрока</label><select id="target"><option>Глеб</option><option>Миша</option><option>Харлампий</option></select></div>
+  <div class="row">
+   <button id="banBtn" class="danger">Забанить</button><button id="unbanBtn">Разбанить</button><button id="captainBtn" class="primary">Сделать капитаном</button><button id="uncaptainBtn">Снять капитана</button>
+  </div>
+  <div class="field"><label for="skin">Установить скин выбранному игроку</label><select id="skin"><option value="🪄👑">Крутая палка и корона 🪄👑</option><option value="💩">Какашка 💩</option><option value="👽">Пришелец 👽</option><option value="🐉">Дракон 🐉</option><option value="🦈">Акула 🦈</option><option value="🤖">Робот 🤖</option><option value="🔥">Огонь 🔥</option><option value="⭐">Звезда ⭐</option></select></div>
+  <div class="field"><label for="customSkin">Или свой скин (эмодзи/название)</label><input id="customSkin" maxlength="32" placeholder="Например: 🐸 Золотая лягушка"></div>
+  <button class="primary" id="applySkin">Применить скин</button>
+  <div id="adminStatus" class="status" aria-live="polite"></div>
+ </section>
+</main>
+<div class="footer">СОЮЗ ВАЛЕРЫ • Версия 1.0</div>
+</div>
+<script>
+const defaults={
+ "Миша":{skin:"🪄👑",banned:false,captain:false},
+ "Глеб":{skin:"💩",banned:false,captain:false},
+ "Харлампий":{skin:"🪄👑",banned:false,captain:false}
+};
+let state;
+try{state=JSON.parse(localStorage.getItem("valeraUnionState"))||structuredClone(defaults)}catch(e){state=JSON.parse(JSON.stringify(defaults))}
+let current="";
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("valeraUnionState",JSON.stringify(state));render()}
+function render(){
+ $("players").innerHTML=Object.entries(state).map(([name,p])=>'<article class="player"><div class="avatar">'+escapeHtml(p.skin)+'</div><div class="name">'+name+'</div><div>'+(p.captain?'<span class="tag gold">👑 Капитан</span>':'')+(p.banned?'<span class="tag red">🚫 Забанен</span>':'<span class="tag">В союзе</span>')+(["Миша","Харлампий"].includes(name)?'<span class="tag gold">Админ</span>':'')+'</div></article>').join("");
+ $("hello").textContent="Привет, "+current+"!";
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("enterBtn").onclick=()=>{current=$("playerSelect").value;$("welcome").classList.add("hidden");$("app").classList.remove("hidden");render()};
+$("switchBtn").onclick=()=>{$("app").classList.add("hidden");$("welcome").classList.remove("hidden");$("settings").classList.add("hidden");$("admin").classList.add("hidden")};
+$("settingsBtn").onclick=()=>{if(!$("app").classList.contains("hidden"))$("settings").classList.toggle("hidden");else alert("Сначала войди в союз.")};
+$("closeSettings").onclick=()=>$("settings").classList.add("hidden");
+$("adminOpen").onclick=()=>{if(!["Миша","Харлампий"].includes(current)){alert("Доступ запрещён. Админ-панель только для Миши и Харлампия.");return}$("admin").classList.remove("hidden")};
+$("closeAdmin").onclick=()=>$("admin").classList.add("hidden");
+function target(){return $("target").value}
+function status(msg){$("adminStatus").textContent=msg}
+$("banBtn").onclick=()=>{if(target()==="Миша"||target()==="Харлампий"){status("Нельзя забанить администратора.");return}state[target()].banned=true;save();status(target()+" забанен.")};
+$("unbanBtn").onclick=()=>{state[target()].banned=false;save();status(target()+" снова в союзе.")};
+$("captainBtn").onclick=()=>{Object.keys(state).forEach(n=>state[n].captain=false);state[target()].captain=true;save();status(target()+" теперь капитан!")};
+$("uncaptainBtn").onclick=()=>{state[target()].captain=false;save();status("Статус капитана снят.")};
+$("applySkin").onclick=()=>{const custom=$("customSkin").value.trim();state[target()].skin=custom||$("skin").value;save();status("Скин игрока "+target()+" изменён!")};
+</script>
+</body>
+</html>
