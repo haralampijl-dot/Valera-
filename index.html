@@ -27,7 +27,7 @@ h2{font-size:21px;margin:0 0 14px}h3{margin:0 0 8px}.muted{color:var(--muted)}.s
 </header>
 <section class="panel" id="welcome">
  <h2>Войти в союз</h2><p class="muted">Выбери своего игрока.</p>
- <div class="row"><div class="field"><label for="playerSelect">Игрок</label><select id="playerSelect"><option>Миша</option><option>Глеб</option><option>Харлампий</option></select></div><button class="primary" id="enterBtn">Войти</button></div>
+ <div class="row"><div class="field"><label for="playerSelect">Игрок</label><select id="playerSelect"><option>Миша</option><option>Глеб</option><option>Харлампий</option><option>Махич</option></select></div><button class="primary" id="enterBtn">Войти</button></div>
  <p class="small">Администраторы союза: Миша и Харлампий.</p>
 </section>
 <main id="app" class="hidden">
@@ -43,7 +43,7 @@ h2{font-size:21px;margin:0 0 14px}h3{margin:0 0 8px}.muted{color:var(--muted)}.s
  <section class="panel hidden" id="admin">
   <div class="row" style="justify-content:space-between"><h2>🛡️ Управление союзом</h2><button id="closeAdmin">Закрыть</button></div>
   <div class="notice">Важно: сейчас это демонстрационная защита статического сайта. Пароль можно найти в исходном коде страницы; для настоящей безопасности понадобится серверная авторизация. Изменения пока сохраняются только на этом устройстве.</div>
-  <div class="field"><label for="target">Выбрать игрока</label><select id="target"><option>Глеб</option><option>Миша</option><option>Харлампий</option></select></div>
+  <div class="field"><label for="target">Выбрать игрока</label><select id="target"><option>Глеб</option><option>Миша</option><option>Харлампий</option><option>Махич</option></select></div>
   <div class="row">
    <button id="banBtn" class="danger">Забанить</button><button id="unbanBtn">Разбанить</button><button id="captainBtn" class="primary">Сделать капитаном</button><button id="uncaptainBtn">Снять капитана</button>
   </div>
@@ -59,15 +59,16 @@ h2{font-size:21px;margin:0 0 14px}h3{margin:0 0 8px}.muted{color:var(--muted)}.s
 const defaults={
  "Миша":{skin:"🪄👑",banned:false,captain:false},
  "Глеб":{skin:"💩",banned:false,captain:false},
- "Харлампий":{skin:"🪄👑",banned:false,captain:false}
+ "Харлампий":{skin:"🪄👑",banned:false,captain:false},
+ "Махич":{skin:"🌸",banned:false,captain:false,gender:"female"}
 };
 let state;
-try{state=JSON.parse(localStorage.getItem("valeraUnionState"))||structuredClone(defaults)}catch(e){state=JSON.parse(JSON.stringify(defaults))}
+try{state={...JSON.parse(localStorage.getItem("valeraUnionState")||"{}"),...defaults}; const saved=JSON.parse(localStorage.getItem("valeraUnionState")||"{}"); for(const name of Object.keys(defaults)){if(saved[name])state[name]={...defaults[name],...saved[name]}}}catch(e){state=JSON.parse(JSON.stringify(defaults))}
 let current="";
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem("valeraUnionState",JSON.stringify(state));render()}
 function render(){
- $("players").innerHTML=Object.entries(state).map(([name,p])=>'<article class="player"><div class="avatar">'+escapeHtml(p.skin)+'</div><div class="name">'+name+'</div><div>'+(p.captain?'<span class="tag gold">👑 Капитан</span>':'')+(p.banned?'<span class="tag red">🚫 Забанен</span>':'<span class="tag">В союзе</span>')+(["Миша","Харлампий"].includes(name)?'<span class="tag gold">Админ</span>':'')+'</div></article>').join("");
+ $("players").innerHTML=Object.entries(state).map(([name,p])=>'<article class="player"><div class="avatar">'+escapeHtml(p.skin)+'</div><div class="name">'+name+'</div><div>'+(name==="Махич"?'<span class="tag">👧 Участница</span>':'')+(p.captain?'<span class="tag gold">👑 Капитан</span>':'')+(p.banned?'<span class="tag red">🚫 Забанен</span>':'<span class="tag">В союзе</span>')+(["Миша","Харлампий"].includes(name)?'<span class="tag gold">Админ</span>':'')+'</div></article>').join("");
  $("hello").textContent="Привет, "+current+"!";
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
