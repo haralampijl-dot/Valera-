@@ -23,7 +23,7 @@ h2{font-size:21px;margin:0 0 14px}h3{margin:0 0 8px}.muted{color:var(--muted)}.s
 <div class="wrap">
 <header class="top">
  <div><div class="logo">⚜️ СОЮЗ <span>ВАЛЕРЫ</span></div><div class="sub">Наш союз. Наши правила. Наша палка. 👑</div></div>
- <button id="settingsBtn">⚙️ Настройки</button>
+ <div class="row"><button id="ownerBtn" class="primary">👑 Владелец: Харлампий</button><button id="settingsBtn">⚙️ Настройки</button></div>
 </header>
 <section class="panel" id="welcome">
  <h2>Войти в союз</h2><p class="muted">Выбери своего игрока.</p>
@@ -52,6 +52,16 @@ h2{font-size:21px;margin:0 0 14px}h3{margin:0 0 8px}.muted{color:var(--muted)}.s
   <button class="primary" id="applySkin">Применить скин</button>
   <div id="adminStatus" class="status" aria-live="polite"></div>
  </section>
+<section class="panel hidden" id="ownerPanel">
+ <div class="row" style="justify-content:space-between"><h2>👑 Главное управление владельца</h2><button id="ownerClose">Закрыть</button></div>
+ <p class="notice">Владелец: Харлампий. Полное управление героями и предметами союза.</p>
+ <div class="field"><label for="ownerTarget">Выбрать игрока или героя</label><select id="ownerTarget"></select></div>
+ <div class="field"><label for="ownerId">Выдать ID (000, 666 или любое число)</label><input id="ownerId" inputmode="numeric" maxlength="12" placeholder="000 или 666"></div><button id="setOwnerId" class="primary">Выдать ID</button>
+ <div class="field"><label for="ownerRarity">Выдать редкость</label><select id="ownerRarity"><option>Обычная</option><option>Редкая</option><option>Эпическая</option><option>Легендарная</option><option>Мифическая</option><option>Запрещённая</option></select></div><button id="setRarity">Выдать редкость</button>
+ <div class="field"><label for="roosterName">Имя петуха</label><input id="roosterName" maxlength="32" placeholder="Боевой Петух"></div><button id="giveRooster">🐓 Выдать петуха</button>
+ <h3 style="margin-top:20px">➕ Добавить нового героя</h3><div class="field"><label for="heroName">Имя героя</label><input id="heroName" maxlength="24" placeholder="Имя"></div><div class="field"><label for="heroSkin">Эмодзи героя</label><input id="heroSkin" maxlength="8" placeholder="🦸"></div><button id="addHero" class="primary">Добавить героя</button>
+ <div id="ownerStatus" class="status"></div>
+</section>
 </main>
 
 <section class="panel" id="features">
@@ -110,6 +120,14 @@ $("settingsBtn").onclick=()=>{if(!$("app").classList.contains("hidden"))$("setti
 $("closeSettings").onclick=()=>$("settings").classList.add("hidden");
 $("adminOpen").onclick=()=>{if(!["Миша","Харлампий"].includes(current)){alert("Доступ только для администраторов.");return}if(prompt("Пароль администратора:")!=="valeradebil334"){alert("Неверный пароль!");return}$("admin").classList.remove("hidden")};
 $("closeAdmin").onclick=()=>$("admin").classList.add("hidden");
+$("ownerBtn").onclick=()=>{if(current!=="Харлампий"){alert("Главное управление доступно только Харлампию.");return}if(prompt("Пароль владельца:")!=="3455"){alert("Неверный пароль.");return}$("ownerPanel").classList.remove("hidden");updateOwnerTargets()};
+$("ownerClose").onclick=()=>$("ownerPanel").classList.add("hidden");
+function ownerStatus(s){$("ownerStatus").textContent=s}
+function updateOwnerTargets(){if(!$("ownerTarget"))return;const old=$("ownerTarget").value;$("ownerTarget").innerHTML=Object.keys(state).map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");if(Object.prototype.hasOwnProperty.call(state,old))$("ownerTarget").value=old}
+$("setOwnerId").onclick=()=>{const id=$("ownerId").value.trim();if(!/^\\d{3,12}$/.test(id)){ownerStatus("ID должен содержать от 3 до 12 цифр.");return}const n=$("ownerTarget").value;state[n].id=id;save();ownerStatus("ID "+id+" выдан игроку "+n)};
+$("setRarity").onclick=()=>{const n=$("ownerTarget").value;state[n].rarity=$("ownerRarity").value;save();ownerStatus("Редкость выдана игроку "+n)};
+$("giveRooster").onclick=()=>{const n=$("ownerTarget").value;state[n].pet=$("roosterName").value.trim()||"Петух";save();ownerStatus("🐓 Петух выдан игроку "+n)};
+$("addHero").onclick=()=>{const name=$("heroName").value.trim(),skin=$("heroSkin").value.trim()||"🦸";if(!name){ownerStatus("Введи имя героя.");return}if(state[name]){ownerStatus("Такой игрок или герой уже существует.");return}state[name]={skin,banned:false,captain:false,role:"Герой",coins:0,xp:0,level:1};const a=document.createElement("option");a.textContent=name;$("playerSelect").append(a);const b=document.createElement("option");b.textContent=name;$("target").append(b);save();updateOwnerTargets();$("ownerTarget").value=name;$("heroName").value="";$("heroSkin").value="";ownerStatus("Герой "+name+" добавлен!")};
 function target(){return $("target").value}function status(s){$("adminStatus").textContent=s}
 $("banBtn").onclick=()=>{if(["Миша","Харлампий"].includes(target()))return status("Администратора заблокировать нельзя.");state[target()].banned=true;save();status(target()+" забанен.")};
 $("unbanBtn").onclick=()=>{state[target()].banned=false;save();status(target()+" разбанен.")};
