@@ -53,38 +53,73 @@ h2{font-size:21px;margin:0 0 14px}h3{margin:0 0 8px}.muted{color:var(--muted)}.s
   <div id="adminStatus" class="status" aria-live="polite"></div>
  </section>
 </main>
+
+<section class="panel" id="features">
+ <h2>🛍️ Магазин и прокачка</h2>
+ <p class="muted" id="economyInfo"></p>
+ <div class="row"><button id="dailyBtn" class="primary">🎁 Получить ежедневную награду</button></div>
+ <div class="grid" id="shopItems"></div>
+ <h2 style="margin-top:20px">📜 Задания</h2><div id="quests"></div>
+</section>
+<section class="panel" id="chatPanel">
+ <h2>💬 Общий чат союза</h2><div id="chatMessages" style="max-height:260px;overflow:auto;background:#0d111c;border-radius:12px;padding:12px"></div>
+ <div class="row" style="margin-top:10px"><input id="chatInput" maxlength="240" placeholder="Напиши сообщение..." /><button id="sendChat" class="primary">Отправить</button></div>
+ <p class="small">Сообщения сохраняются в этом браузере. Для общего чата между разными телефонами понадобится подключить серверную базу.</p>
+</section>
+<section class="panel" id="contracts">
+ <h2>📑 Список контрактов</h2>
+ <article class="player">
+  <h3>Контракт №001 — «Глеб слишком крутой»</h3>
+  <p>Записка Харлампия:</p>
+  <p>«Однажды дед набухался, и мы выпустили петухов. Мы загоняли их, и Миша дал палкой по голове Валерьке — тот заснул на месте. Потом Валерька стал очень быстрым. А затем забор сломался, когда Глеб танцевал брейк-данс с тыквой на голове».</p>
+  <p><b>Подпись Миши:</b> ____________________</p>
+  <p><b>Подпись Харлампия:</b> ____________________</p>
+  <p class="small">Юмористическая выдуманная история союза.</p>
+ </article>
+</section>
 <div class="footer">⚜️ СОЮЗ ВАЛЕРЫ • Версия 2.0</div>
 </div>
 <script>
 const defaults={
- "Миша":{skin:"🪄👑",banned:false,captain:false},
- "Глеб":{skin:"💩",banned:false,captain:false},
- "Харлампий":{skin:"🪄👑",banned:false,captain:false},
- "Махич":{skin:"🌸",banned:false,captain:false,gender:"female"}
+ "Миша":{skin:"🪄👑",banned:false,captain:false,role:"Администратор",coins:100,xp:0,level:1},
+ "Глеб":{skin:"💩",banned:false,captain:false,role:"Участник",coins:0,xp:0,level:1},
+ "Харлампий":{skin:"🪄👑",banned:false,captain:false,role:"Администратор",coins:100,xp:0,level:1},
+ "Махич":{skin:"🌸",banned:false,captain:true,role:"Капитан",gender:"female",coins:50,xp:0,level:1}
 };
-let state;
-try{state={...JSON.parse(localStorage.getItem("valeraUnionState")||"{}"),...defaults}; const saved=JSON.parse(localStorage.getItem("valeraUnionState")||"{}"); for(const name of Object.keys(defaults)){if(saved[name])state[name]={...defaults[name],...saved[name]}}}catch(e){state=JSON.parse(JSON.stringify(defaults))}
-let current="";
+let state={},current="";
+try{const saved=JSON.parse(localStorage.getItem("valeraUnionState")||"{}");state={...defaults,...saved};for(const n of Object.keys(defaults))state[n]={...defaults[n],...(saved[n]||{})}}catch(e){state=JSON.parse(JSON.stringify(defaults))}
 const $=id=>document.getElementById(id);
+const quests=[{id:"q1",name:"Первый выход",desc:"Зайди в союз и осмотрись.",xp:15,coins:10},{id:"q2",name:"Помощь союзу",desc:"Напиши сообщение в общий чат.",xp:20,coins:15},{id:"q3",name:"Контракт прочитан",desc:"Ознакомься с контрактом №001.",xp:25,coins:20},{id:"q4",name:"Тыквенный чемпион",desc:"Выполни легендарное задание Глеба.",xp:40,coins:30}];
+let progress={};try{progress=JSON.parse(localStorage.getItem("valeraQuestProgress")||"{}")}catch(e){}
 function save(){localStorage.setItem("valeraUnionState",JSON.stringify(state));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function render(){
- $("players").innerHTML=Object.entries(state).map(([name,p])=>'<article class="player"><div class="avatar">'+escapeHtml(p.skin)+'</div><div class="name">'+name+'</div><div>'+(name==="Махич"?'<span class="tag">👧 Участница</span>':'')+(p.captain?'<span class="tag gold">👑 Капитан</span>':'')+(p.banned?'<span class="tag red">🚫 Забанен</span>':'<span class="tag">В союзе</span>')+(["Миша","Харлампий"].includes(name)?'<span class="tag gold">Админ</span>':'')+'</div></article>').join("");
+ $("players").innerHTML=Object.entries(state).map(([n,p])=>'<article class="player"><div class="avatar">'+esc(p.skin)+'</div><div class="name">'+esc(n)+'</div><div><span class="tag gold">'+esc(p.role||"Участник")+'</span>'+(n==="Махич"?'<span class="tag">👧 Участница</span>':'')+(p.captain?'<span class="tag gold">👑 Капитан</span>':'')+(p.banned?'<span class="tag red">🚫 Забанен</span>':'<span class="tag">В союзе</span>')+'</div><p class="small">Уровень '+(p.level||1)+' · '+(p.xp||0)+' XP · '+(p.coins||0)+' монет</p></article>').join("");
  $("hello").textContent="Привет, "+current+"!";
+ $("economyInfo").textContent=current+" · "+(state[current]?.coins||0)+" монет · уровень "+(state[current]?.level||1);
+ $("shopItems").innerHTML=[["🌟","Золотой значок",40],["🐉","Скин дракона",75],["👑","Королевская корона",100]].map(([icon,name,cost],i)=>'<article class="player"><div class="avatar">'+icon+'</div><b>'+name+'</b><p class="small">Цена: '+cost+' монет</p><button onclick="buy('+i+')">Купить</button></article>').join("");
+ $("quests").innerHTML=quests.map(q=>'<article class="player" style="min-height:0;margin:8px 0"><b>'+q.name+'</b><p class="small">'+q.desc+'</p><p class="small">Награда: '+q.xp+' XP и '+q.coins+' монет</p><button '+(progress[current]?.[q.id]?'disabled':'')+' onclick="completeQuest(\''+q.id+'\')">'+(progress[current]?.[q.id]?'Выполнено':'Выполнить')+'</button></article>').join("");
+ renderChat();
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderChat(){const msgs=JSON.parse(localStorage.getItem("valeraChat")||"[]");$("chatMessages").innerHTML=msgs.map(m=>'<p><b>'+esc(m.name)+':</b> '+esc(m.text)+'</p>').join("")||'<p class="muted">Пока сообщений нет.</p>';$("chatMessages").scrollTop=$("chatMessages").scrollHeight}
+window.buy=i=>{const items=[["🌟 Золотой значок",40,"🌟"],["🐉 Скин дракона",75,"🐉"],["👑 Королевская корона",100,"👑"]];const [name,cost,skin]=items[i];if(state[current].coins<cost){alert("Не хватает монет!");return}state[current].coins-=cost;state[current].skin=skin;save();alert("Куплено: "+name)};
+window.completeQuest=id=>{if(!progress[current])progress[current]={};if(progress[current][id])return;const q=quests.find(x=>x.id===id);progress[current][id]=true;state[current].xp=(state[current].xp||0)+q.xp;state[current].coins=(state[current].coins||0)+q.coins;state[current].level=1+Math.floor(state[current].xp/100);localStorage.setItem("valeraQuestProgress",JSON.stringify(progress));save()};
 $("enterBtn").onclick=()=>{current=$("playerSelect").value;$("welcome").classList.add("hidden");$("app").classList.remove("hidden");render()};
-$("switchBtn").onclick=()=>{$("app").classList.add("hidden");$("welcome").classList.remove("hidden");$("settings").classList.add("hidden");$("admin").classList.add("hidden")};
+$("switchBtn").onclick=()=>{current="";$("app").classList.add("hidden");$("welcome").classList.remove("hidden");$("settings").classList.add("hidden");$("admin").classList.add("hidden")};
 $("settingsBtn").onclick=()=>{if(!$("app").classList.contains("hidden"))$("settings").classList.toggle("hidden");else alert("Сначала войди в союз.")};
 $("closeSettings").onclick=()=>$("settings").classList.add("hidden");
-$("adminOpen").onclick=()=>{if(!["Миша","Харлампий"].includes(current)){alert("Доступ запрещён. Админ-панель только для Миши и Харлампия.");return}const entered=prompt("Введите пароль администратора:");if(entered!=="valeradebil334"){alert("Неверный пароль!");return}$("admin").classList.remove("hidden")};
+$("adminOpen").onclick=()=>{if(!["Миша","Харлампий"].includes(current)){alert("Доступ только для администраторов.");return}if(prompt("Пароль администратора:")!=="valeradebil334"){alert("Неверный пароль!");return}$("admin").classList.remove("hidden")};
 $("closeAdmin").onclick=()=>$("admin").classList.add("hidden");
-function target(){return $("target").value}
-function status(msg){$("adminStatus").textContent=msg}
-$("banBtn").onclick=()=>{if(target()==="Миша"||target()==="Харлампий"){status("Нельзя забанить администратора.");return}state[target()].banned=true;save();status(target()+" забанен.")};
-$("unbanBtn").onclick=()=>{state[target()].banned=false;save();status(target()+" снова в союзе.")};
-$("captainBtn").onclick=()=>{Object.keys(state).forEach(n=>state[n].captain=false);state[target()].captain=true;save();status(target()+" теперь капитан!")};
-$("uncaptainBtn").onclick=()=>{state[target()].captain=false;save();status("Статус капитана снят.")};
-$("applySkin").onclick=()=>{const custom=$("customSkin").value.trim();state[target()].skin=custom||$("skin").value;save();status("Скин игрока "+target()+" изменён!")};
+function target(){return $("target").value}function status(s){$("adminStatus").textContent=s}
+$("banBtn").onclick=()=>{if(["Миша","Харлампий"].includes(target()))return status("Администратора заблокировать нельзя.");state[target()].banned=true;save();status(target()+" забанен.")};
+$("unbanBtn").onclick=()=>{state[target()].banned=false;save();status(target()+" разбанен.")};
+$("captainBtn").onclick=()=>{Object.keys(state).forEach(n=>state[n].captain=false);state[target()].captain=true;state[target()].role="Капитан";save();status(target()+" назначен капитаном.")};
+$("uncaptainBtn").onclick=()=>{state[target()].captain=false;state[target()].role="Участник";save();status("Статус капитана снят.")};
+$("applySkin").onclick=()=>{state[target()].skin=$("customSkin").value.trim()||$("skin").value;save();status("Скин изменён.")};
+const roleSelect=document.createElement("div");roleSelect.className="field";roleSelect.innerHTML='<label for="roleSelect">Выдать роль</label><select id="roleSelect"><option>Участник</option><option>Модератор</option><option>Капитан</option><option>Администратор</option></select><button id="giveRole">Выдать роль</button>';$("admin").append(roleSelect);$("giveRole").onclick=()=>{const n=target(),role=$("roleSelect").value;if(role==="Администратор"&&!["Миша","Харлампий"].includes(current)){status("Выдавать роль администратора может только действующий администратор.");return}state[n].role=role;state[n].captain=role==="Капитан";save();status("Роль "+role+" выдана игроку "+n)};
+$("sendChat").onclick=()=>{const text=$("chatInput").value.trim();if(!text)return;const msgs=JSON.parse(localStorage.getItem("valeraChat")||"[]");msgs.push({name:current,text,at:Date.now()});localStorage.setItem("valeraChat",JSON.stringify(msgs.slice(-100)));$("chatInput").value="";renderChat();if(progress[current]?.q2!==true){}};
+$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("sendChat").click()});
+$("dailyBtn").onclick=()=>{const key="valeraDaily_"+current,day=new Date().toDateString();if(localStorage.getItem(key)===day){alert("Награду сегодня уже забрали.");return}state[current].coins=(state[current].coins||0)+25;localStorage.setItem(key,day);save();alert("+25 монет!")};
 </script>
 </body>
 </html>
